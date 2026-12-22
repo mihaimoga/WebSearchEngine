@@ -1,4 +1,4 @@
-# Copyright (C) 2022-2026 Stefan-Mihai MOGA
+# Copyright (C) 2022-2027 Stefan-Mihai MOGA
 # This file is part of WebSearchEngine application developed by Stefan-Mihai MOGA.
 #
 # WebSearchEngine is free software: you can redistribute it and/or modify it
@@ -29,7 +29,7 @@ from urllib.request import urlopen
 
 SOURCE_URL = "https://html.spec.whatwg.org/entities.json"
 
-HEADER = """/* Copyright (C) 2022-2026 Stefan-Mihai MOGA
+HEADER = """/* Copyright (C) 2022-2027 Stefan-Mihai MOGA
 This file is part of WebSearchEngine application developed by Stefan-Mihai MOGA.
 
 WebSearchEngine is free software: you can redistribute it and/or modify it

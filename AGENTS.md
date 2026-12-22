@@ -153,7 +153,7 @@ When editing C++ source files, always verify build integrity using the workspace
 4. **License & File Headers**:
    - Preserve the standard GPL-3.0 header block on all modified and newly created C++/Python/PHP source files:
 	 ```cpp
-	 /* Copyright (C) 2022-2026 Stefan-Mihai MOGA
+	 /* Copyright (C) 2022-2027 Stefan-Mihai MOGA
 	 This file is part of WebSearchEngine application developed by Stefan-Mihai MOGA.
 	 ... (GNU General Public License v3 or later) ... */
 	 ```
