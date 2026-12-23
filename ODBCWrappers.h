@@ -90,6 +90,10 @@ History: PJN / 24-09-2011 1. Initial creation
          PJN / 21-03-2026 1. Fixed a bug in the ODBC_PARAM_ENTRY_TYPE and ODBC_PARAM_ENTRY_PS_TYPE macros where a parameter 
                           was declared as SQLType but then passed as sqlType. Thanks to Martin Kay for reporting this issue.
                           2. Updated copyright details.
+         PJN / 22-12-2026 1. Updated CHandle class to use inline initialization of member variables.
+                          2. Updated CDynamicColumnAccessor class to use inline initialization of member variables.
+                          3. Updated CCommandBase::Open method to use a const SQL_ATTRIBUTE* parameter.
+                          4. Updated CCommand::Open method to use a const SQL_ATTRIBUTE* parameter.
 
 Copyright (c) 2011 - 2026 by PJ Naughter (Web: www.naughter.com, Email: pjna@naughter.com)
 
@@ -483,16 +487,12 @@ namespace CODBC
 	{
 	public:
 		//Constructors / Destructors
-#pragma warning(suppress: 26477)
-		CHandle() noexcept : m_h{ SQL_NULL_HANDLE },
-			m_Type{ 0 }
-		{}
+		CHandle() = default;
 
 		CHandle(_In_ CHandle& h) = delete;
 
 #pragma warning(suppress: 26477)
-		CHandle(_In_ CHandle&& h) noexcept : m_h{ SQL_NULL_HANDLE },
-			m_Type{ 0 }
+		CHandle(_In_ CHandle&& h) noexcept
 		{
 			Attach(h.m_Type, h.Detach());
 		}
@@ -590,7 +590,7 @@ namespace CODBC
 			records.clear();
 
 			bool bContinue{ true };
-			for (SQLSMALLINT i = 1; bContinue; i++)
+			for (SQLSMALLINT i{ 1 }; bContinue; i++)
 			{
 				ATL::CAtlString sState;
 				SQLINTEGER nNativeError{ 0 };
@@ -645,7 +645,7 @@ namespace CODBC
 
 				//Report all the diag records
 				bool bContinue{ true };
-				for (SQLSMALLINT i = 1; bContinue; i++)
+				for (SQLSMALLINT i{ 1 }; bContinue; i++)
 				{
 					ATL::CAtlString sState;
 					SQLINTEGER nNativeError{ 0 };
@@ -705,8 +705,9 @@ namespace CODBC
 		}
 
 		//Member variables
-		SQLHANDLE m_h;
-		SQLSMALLINT m_Type;
+#pragma warning(suppress: 26477)
+		SQLHANDLE m_h{ SQL_NULL_HANDLE };
+		SQLSMALLINT m_Type{ 0 };
 	};
 
 
@@ -2039,16 +2040,18 @@ namespace CODBC
 			return m_Command.Create(connection);
 		}
 
-		SQLRETURN SetAttributes(_In_opt_ SQL_ATTRIBUTE* pAttributes, ULONG nAttributes) noexcept
+		SQLRETURN SetAttributes(_In_reads_opt_(nAttributes) const SQL_ATTRIBUTE* pAttributes, _In_ ULONG nAttributes) noexcept
 		{
-			for (ULONG i = 0; i < nAttributes; i++)
+			for (ULONG i{ 0 }; i < nAttributes; i++)
 			{
 				//Validate our parameters
 #pragma warning(suppress: 26477)
 				ATLASSUME(pAttributes != nullptr);
 
+#pragma warning(suppress: 26481)
+				const auto& attr = pAttributes[i];
 #pragma warning(suppress: 26481 26486)
-				const SQLRETURN nRet{ m_Command.SetAttr(pAttributes[i].m_Attribute, pAttributes[i].m_Value, pAttributes[i].m_StringLength) };
+				const SQLRETURN nRet{ m_Command.SetAttr(attr.m_Attribute, attr.m_Value, attr.m_StringLength) };
 				if (!SQL_SUCCEEDED(nRet))
 					return nRet;
 			}
@@ -2063,7 +2066,7 @@ namespace CODBC
 		}
 
 		//Create the command and set the command text
-		SQLRETURN Create(_In_ const CConnection& connection, _In_z_ SQLTCHAR* szCommand, _In_opt_ SQL_ATTRIBUTE* pAttributes = nullptr, _In_ ULONG nAttributes = 0) noexcept
+		SQLRETURN Create(_In_ const CConnection& connection, _In_z_ SQLTCHAR* szCommand, _In_reads_opt_(nAttributes) const SQL_ATTRIBUTE* pAttributes = nullptr, _In_ ULONG nAttributes = 0) noexcept
 		{
 			SQLRETURN nRet{ CreateCommand(connection) };
 			if (SQL_SUCCEEDED(nRet))
@@ -2093,7 +2096,7 @@ namespace CODBC
 		public CCommandBase
 	{
 	public:
-		SQLRETURN Open(_In_ const CConnection& connection, _In_z_ SQLTCHAR* szCommand, _In_ bool bBind = true, _In_opt_ SQL_ATTRIBUTE* pAttributes = nullptr, _In_ ULONG nAttributes = 0)
+		SQLRETURN Open(_In_ const CConnection& connection, _In_z_ SQLTCHAR* szCommand, _In_ bool bBind = true, _In_reads_opt_(nAttributes) const SQL_ATTRIBUTE* pAttributes = nullptr, _In_ ULONG nAttributes = 0)
 		{
 			const SQLRETURN nRet{ Create(connection, szCommand, pAttributes, nAttributes) };
 			if (!SQL_SUCCEEDED(nRet))
@@ -2138,10 +2141,6 @@ namespace CODBC
 	class CDynamicColumnAccessor : public CAccessor<T>
 	{
 	public:
-		//Constructors / Destructors
-		CDynamicColumnAccessor() noexcept : m_nColumns{ 0 }
-		{}
-
 		//Methods
 #pragma warning(suppress: 26434)
 		SQLRETURN BindColumns(_In_ CStatement& statement)
@@ -2161,7 +2160,7 @@ namespace CODBC
 			this->m_ColumnSizes.reserve(m_nColumns);
 			this->m_DecimalDigits.reserve(m_nColumns);
 			this->m_Nullables.reserve(m_nColumns);
-			for (SQLSMALLINT i = 1; i <= m_nColumns; i++)
+			for (SQLSMALLINT i{ 1 }; i <= m_nColumns; i++)
 			{
 				String sColumnName;
 				SQLSMALLINT nDataType{ 0 };
@@ -2247,7 +2246,7 @@ namespace CODBC
 		}
 
 		//Member variables
-		SQLSMALLINT m_nColumns;
+		SQLSMALLINT m_nColumns{ 0 };
 		std::vector<String> m_ColumnNames;
 		std::vector<SQLSMALLINT> m_DataTypes;
 		std::vector<SQLULEN> m_ColumnSizes;
